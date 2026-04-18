@@ -1,0 +1,74 @@
+---
+title: "Homework11"
+author: "Alex Jones"
+date: "4/18/2026"
+output: 
+  html_document:
+    code_folding: hide
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE)
+library(dplyr)
+library(knitr)
+library(Lock5Data)
+library(tidyr)
+library(readr)
+library(ggplot2)
+library(babynames)
+library(tidyverse)
+library(glue)
+library(lubridate)
+library(nycflights13)
+```
+
+## Frequency of each origin-destination pair^[Question 1 complete]
+```{r}
+pairs <- flights %>%
+  count(origin, dest)
+
+pairs %>%
+  head(6) %>%
+  kable()
+```
+
+
+## Lat and long of origin^[Question 2 complete]
+```{r}
+latlong <- pairs %>%
+  left_join(airports, join_by(origin == faa))%>%
+  select(origin, dest, n, lat, lon)%>%
+  rename(
+    or_lat = lat,
+    or_long = lon 
+  )%>%
+  relocate(or_lat, or_long, .after = origin)
+  
+latlong %>%
+  head(6) %>%
+  kable()
+```
+
+
+## Lat and long of destination^[Question 3 complete]
+```{r}
+latlongdest <- latlong %>%
+  left_join(airports, join_by(dest == faa))%>%
+  select(origin, dest, n, lat, lon)%>%
+  rename(
+    dest_lat = lat,
+    dest_long = lon 
+  )%>%
+  relocate(dest_lat, dest_long, .after = dest)
+  
+latlongdest %>%
+  head(6) %>%
+  kable()
+```
+
+
+
+
+
+
+
