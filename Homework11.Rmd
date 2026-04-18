@@ -20,6 +20,7 @@ library(tidyverse)
 library(glue)
 library(lubridate)
 library(nycflights13)
+library(maps)
 ```
 
 ## Frequency of each origin-destination pair^[Question 1 complete]
@@ -40,9 +41,9 @@ latlong <- pairs %>%
   select(origin, dest, n, lat, lon)%>%
   rename(
     or_lat = lat,
-    or_long = lon 
+    or_lon = lon
   )%>%
-  relocate(or_lat, or_long, .after = origin)
+  relocate(or_lat, or_lon, .after = origin)
   
 latlong %>%
   head(6) %>%
@@ -54,12 +55,12 @@ latlong %>%
 ```{r}
 latlongdest <- latlong %>%
   left_join(airports, join_by(dest == faa))%>%
-  select(origin, dest, n, lat, lon)%>%
+  select(origin, or_lat, or_lon, dest, n, lat, lon)%>%
   rename(
     dest_lat = lat,
-    dest_long = lon 
+    dest_lon = lon 
   )%>%
-  relocate(dest_lat, dest_long, .after = dest)
+  relocate(dest_lat, dest_lon, .after = dest)
   
 latlongdest %>%
   head(6) %>%
@@ -67,8 +68,55 @@ latlongdest %>%
 ```
 
 
+## Map of united states^[Question 4 complete]
+```{r}
+ggplot() +
+  geom_polygon(
+    data = map_data("state") ,
+    mapping = aes(x = long, y = lat, group = group),
+    fill = NA, color = "gray"
+  ) +
+  coord_fixed(1.3)
+```
 
+## Map of united states with dest-origin pairs traced^[Question 5 complete]
+```{r}
+ggplot() +
+  geom_polygon(
+    data = map_data("state"),
+    mapping = aes(x = long, y = lat, group = group),
+    fill = NA, color = "gray"
+  ) +
+  geom_segment(
+    data = latlongdest,
+    aes(x = or_lon, y = or_lat,
+        xend = dest_lon, yend = dest_lat,
+        alpha = n),
+    color = "red"
+  ) +
+  coord_fixed(1.3)
+```
 
+## Map of united states with dest-origin pairs traced^[Question 6 complete]
+```{r}
+filtered <- latlongdest %>%
+  filter(
+    dest_lat >= 24 & dest_lat <= 50,
+    dest_lon >= -125 & dest_lon <= -65  
+  )
 
-
-
+ggplot() +
+  geom_polygon(
+    data = map_data("state"),
+    mapping = aes(x = long, y = lat, group = group),
+    fill = NA, color = "gray"
+  ) +
+  geom_segment(
+    data = filtered,
+    aes(x = or_lon, y = or_lat,
+        xend = dest_lon, yend = dest_lat,
+        alpha = n),
+    color = "red"
+  ) +
+  coord_fixed(1.3)
+```
